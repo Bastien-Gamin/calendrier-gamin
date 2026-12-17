@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning Gamin</title>
+<meta name="claude:search" content="Planning hebdomadaire d'une équipe de restaurant, en lecture seule : les horaires de chacun, jour par jour, cuisine et salle. On passe d'une semaine à l'autre et on peut n'afficher que son nom. Aux couleurs crème, ardoise et jaune, comme une feuille de service affichée en cuisine.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@400;500;600&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fcf7f0;--creme:#f9eddf;--line:#ece2d3;--ink:#2b3140;--mute:#6b6a72;--ard:#4d5a74;--perv:#a9b5d4;--perv2:#e8ecf4;--jaune:#d6e000}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--creme);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-top:18px;padding-bottom:14px}
+h1{margin:0;font:300 clamp(24px,3vw,32px)/1.1 'IBM Plex Mono',monospace}
+.at{color:var(--mute);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:18px 0 14px}
+.week{display:flex;align-items:center;gap:4px;background:var(--perv2);border-radius:6px;padding:4px}
+.week b{font:400 15px 'IBM Plex Mono',monospace;margin:0 8px;white-space:nowrap}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button{min-width:44px;padding:0 12px;font-family:'Josefin Sans',sans-serif;font-weight:600;letter-spacing:.08em}
+.week button{border-color:transparent;background:transparent;font-size:20px;padding:0}.week button:hover{background:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ard);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+select{font-size:16px;padding:0 34px 0 12px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236d6963' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.today{font-size:12px;letter-spacing:.1em;margin-right:auto}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;background:#fff;border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--ard);color:var(--perv);font:600 10.5px 'Josefin Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;position:sticky;top:0}
+thead th b{display:block;color:#fff;font:400 14px 'IBM Plex Mono',monospace;letter-spacing:0;text-transform:capitalize}
+thead th .sp{display:block;color:var(--jaune);font:500 11px Inter,sans-serif;letter-spacing:0;text-transform:none;margin-top:2px}
+thead th.now{box-shadow:inset 0 -4px 0 var(--jaune)}
+tr.pole th{background:var(--creme);color:var(--ard);font:600 11px 'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:7px 10px}
+tr.pole[data-p=cuisine] th{box-shadow:inset 4px 0 0 var(--jaune)}tr.pole[data-p=salle] th{box-shadow:inset 4px 0 0 var(--perv)}
+th.who{width:150px;font-weight:600}th.who small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.t{display:block;font:400 13.5px/1.55 'IBM Plex Mono',monospace;white-space:nowrap}
+.off{color:var(--mute);font-size:13px}
+.t.half{display:table;margin:3px 0;padding:1px 7px;font:600 11px/1.6 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ard);background:var(--perv2);border-left:3px solid var(--jaune)}.li .t.half{display:inline-block;margin:0 0 0 10px}
+.abs{display:inline-block;padding:2px 8px;font-size:12.5px;background:var(--creme);border-left:2px solid var(--perv);color:var(--ink)}
+td.now{background:#fffdf3}
+.flag{display:table;margin:5px 0 0;padding:1px 7px;font:600 10.5px/1.6 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em}.chgl{background:var(--jaune);color:var(--ink)}.crsl{background:#61bb4e;color:#fff}
+td.chg{background:#fdfce6;box-shadow:inset 3px 0 0 var(--jaune)}td.crs{background:#eaf5e6;box-shadow:inset 3px 0 0 #61bb4e}td.chg.crs{box-shadow:inset 3px 0 0 #61bb4e,inset 6px 0 0 var(--jaune)}
+.day .r.chg{background:#fdfce6;box-shadow:inset 3px 0 0 var(--jaune)}.day .r.crs{background:#eaf5e6;box-shadow:inset 3px 0 0 #61bb4e}.day .r .flag{margin-left:auto}.li .flag{display:inline-block;margin:0 0 0 10px}
+.days{display:none}
+.day{background:#fff;border:1px solid var(--line);margin:0 0 12px}
+.day h2{margin:0;padding:10px 14px;background:var(--ard);color:#fff;font:400 16px 'IBM Plex Mono',monospace;text-transform:capitalize}
+.day h2 .sp{display:block;color:var(--jaune);font:500 12px Inter,sans-serif;text-transform:none}
+.day.now h2{box-shadow:inset 0 -4px 0 var(--jaune)}
+.day .pl{padding:6px 14px;background:var(--creme);color:var(--ard);font:600 11px 'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.day .r{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-top:1px solid var(--line)}
+.day .r b{font-weight:600}.day .r div{text-align:right}
+.pick{all:unset;cursor:pointer;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--perv);text-underline-offset:3px;min-height:24px}.pick:hover{text-decoration-color:var(--ard)}.pick:focus-visible{outline:2px solid var(--ard);outline-offset:2px}
+.fiche{background:#fff;border:1px solid var(--line);margin-bottom:16px}
+.fhead{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,24px);background:var(--ard);color:#fff;box-shadow:inset 0 -3px 0 var(--jaune)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1px solid rgb(255 255 255 / .45);border-radius:20px;background:transparent;color:#fff;font:600 12px 'Josefin Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;flex:none}
+.back:hover{background:rgb(255 255 255 / .12);border-color:#fff}.back:focus-visible{outline-color:var(--jaune)}
+.who2{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font:400 19px 'IBM Plex Mono',monospace;background:var(--jaune);color:var(--ard)}.av.salle{background:var(--perv)}
+.fhead h2{margin:0;font:300 clamp(21px,2.6vw,28px)/1.1 'IBM Plex Mono',monospace;color:#fff}.fhead h2 small{display:block;font:400 13px Inter,sans-serif;color:#dfe4ee;margin-top:3px}
+.fbody{padding:4px clamp(14px,3vw,24px) 18px}
+.fiche h3{margin:18px 0 6px;font:600 11px 'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ard)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 36px}
+.empty{color:var(--mute);font-size:14px;margin:6px 0}
+body.solo .tools .today,body.solo .tools label{display:none}
+@media(max-width:600px){.mo th.who{width:96px;min-width:96px;padding:6px 8px;font-size:13px}.mo thead tr.mh th span{left:100px}.fhead{flex-direction:column;align-items:flex-start;gap:12px}}
+.li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}.li:last-child{border-bottom:0}.li>span:first-child::first-letter{text-transform:uppercase}.li .t{display:inline;margin-left:10px}
+.li.now{background:#fffdf3;box-shadow:inset 3px 0 0 var(--jaune);padding-left:8px}.li.past{color:var(--mute)}
+.k{display:inline-block;padding:1px 8px;font-size:12px;border-left:2px solid var(--perv);background:var(--creme)}.k.ecole{border-left-color:var(--ard)}
+.note{color:var(--mute);font-size:13px;margin:16px 0 40px}
+@media(max-width:700px){.grid{display:none}.days{display:block}}
+.views{display:flex;background:var(--perv2);border-radius:6px;padding:4px;gap:4px}
+.views button{border-color:transparent;background:transparent;font-size:12px;letter-spacing:.12em;text-transform:uppercase;min-height:40px}
+.views button[aria-pressed=true]{background:var(--ard);color:#fff}
+.views button:not([aria-pressed=true]):hover{background:#fff}
+body.cal .grid,body.cal .days,body.cal #fiche,body.cal .tools label{display:none!important}
+#cal{display:none}body.cal #cal{display:block}
+.mo{margin:0 0 22px}
+
+.mo .tl{border:1px solid var(--line);background:#fff}.mo .tl table{border:0}
+.mo thead tr.mh th{background:var(--ard);color:#fff;font:300 17px 'IBM Plex Mono',monospace;text-transform:capitalize;text-align:left;padding:8px 0;border-bottom:3px solid var(--jaune)}.mo thead tr.mh th span{position:sticky;left:144px;padding:0 10px}
+.mo thead tr.mh th.who{background:var(--ard);border-bottom:3px solid var(--jaune)}
+.mo th.m1,.mo td.m1{border-left:2px solid var(--ard)}
+.mo h2{margin:0;padding:10px 14px;background:var(--ard);color:#fff;font:300 19px 'IBM Plex Mono',monospace;text-transform:capitalize;box-shadow:inset 0 -3px 0 var(--jaune)}
+.mo table{width:auto;min-width:0;table-layout:fixed}.mo thead th,.mo td{width:26px;min-width:26px}
+.mo th,.mo td{padding:0;border-bottom:1px solid var(--line);vertical-align:middle}
+.mo thead th{position:static;background:#fff;color:var(--mute);font:500 10px/1.2 'IBM Plex Mono',monospace;letter-spacing:0;text-align:center;padding:6px 0;text-transform:none}
+.mo thead th b{color:var(--ink);font:500 12px 'IBM Plex Mono',monospace;text-transform:none}
+.mo thead th.we{background:var(--creme)}.mo thead th.now{box-shadow:inset 0 -3px 0 var(--jaune);color:var(--ink)}
+.mo th.who{width:132px;min-width:132px;padding:6px 10px;position:sticky;left:0;background:#fff;z-index:2;font-size:14px;text-align:left;box-shadow:2px 0 0 var(--line)}.mo tr.pole th.who{background:var(--creme)}
+.mo td{height:30px;position:relative}.mo td.we{background:var(--creme)}.mo td.now{background:#fffbe0}
+.mo td i{position:absolute;left:0;right:0;top:50%;display:block}
+.mo td.c i{height:14px;margin-top:-7px;background:var(--jaune);box-shadow:inset 0 -2px 0 rgb(77 90 116 / .25)}
+.mo td.e i{height:6px;margin-top:-3px;background:var(--perv)}
+.mo td.a i{height:14px;margin-top:-7px;background:repeating-linear-gradient(135deg,var(--ard) 0 3px,transparent 3px 6px)}
+.mo td.s i{left:3px;border-top-left-radius:7px;border-bottom-left-radius:7px}.mo td.z i{right:3px;border-top-right-radius:7px;border-bottom-right-radius:7px}
+.mo tr.pole th{padding:6px 10px}.mo tr.pole td{background:var(--creme);text-align:center;font:600 11px 'IBM Plex Mono',monospace;color:var(--ard);height:auto;padding:6px 0}
+.mo tr.pole td.n2{background:var(--jaune);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{display:inline-block;width:28px;border-radius:7px}
+.legend .c{height:14px;background:var(--jaune);box-shadow:inset 0 -2px 0 rgb(77 90 116 / .25)}.legend .e{height:6px;background:var(--perv)}.legend .a{height:14px;background:repeating-linear-gradient(135deg,var(--ard) 0 3px,transparent 3px 6px)}
+.legend .n{display:inline-block;min-width:22px;padding:0 5px;text-align:center;background:var(--jaune);color:var(--ink);font:600 11px/1.7 'IBM Plex Mono',monospace}
+.li.tot{font-weight:600;border-top:1.5px solid currentColor;margin-top:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><h1><a href="#" id="title" style="color:inherit;text-decoration:none">Planning Gamin</a></h1><span class="at" id="at"></span></div></header>
+<main class="wrap">
+  <div class="tools">
+    <div class="views" role="group" aria-label="Affichage"><button data-v="sem" aria-pressed="true">Semaine</button><button data-v="cal" aria-pressed="false">Congés</button></div>
+    <div class="week"><button id="prev" aria-label="Semaine précédente">‹</button><b id="wk">…</b><button id="next" aria-label="Semaine suivante">›</button></div>
+    <button class="today" id="today">Cette semaine</button>
+    <label><span class="off">Fiche de : </span><select id="who"><option value="">toute l’équipe</option></select></label>
+  </div>
+  <div id="fiche"></div>
+  <div class="grid scroll" id="grid"></div>
+  <div class="days" id="days"></div>
+  <div id="cal"></div>
+  <p class="note">Clique sur un prénom pour voir sa fiche : horaires, congés et école. Planning en lecture seule. Pour une question ou un changement, voir avec Bastien ou Charlotte.</p>
+</main>
+<script>
+{
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const DN = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const fmt = s => { const d = parse(s); return d.getDate() + ' ' + MO[d.getMonth()]; };
+const keys = Object.keys(D.weeks).sort();
+const today = iso(new Date());
+const mon = (() => { const d = new Date(); const wd = d.getDay(); d.setDate(d.getDate() - ((wd + 6) % 7) + (wd === 6 || wd === 0 ? 7 : 0)); return iso(d); })();
+let i = Math.max(0, keys.indexOf(mon)); if (keys.indexOf(mon) < 0) i = keys.findIndex(k => k > mon); if (i < 0) i = keys.length - 1;
+const byId = id => D.team.find(e => e.id === id);
+let who = (location.hash.match(/^#p-([\w-]+)$/) || [])[1] || ''; if (!byId(who)) who = '';
+$('#at').textContent = 'Mis à jour le ' + D.at;
+$('#who').insertAdjacentHTML('beforeend', D.team.map(e => '<option value="' + esc(e.id) + '">' + esc(e.n) + '</option>').join(''));
+const seg = t => '<span class="t' + (/^off /.test(t) ? ' half' : '') + '">' + esc(t) + '</span>';
+const cell = v => Array.isArray(v) ? v.map(seg).join('') : v === 'repos' ? '<span class="off">repos</span>' : '<span class="abs">' + esc(v) + '</span>';
+const mark = (x, id) => { const c = [], h = []; if (x.k && x.k[id]) { c.push('chg'); h.push('<span class="flag chgl">changement</span>'); } if (x.co && x.co.s.includes(id)) { c.push('crs'); h.push('<span class="flag crsl">cours de cuisine ' + esc(x.co.t) + '</span>'); } return { c: c.join(' '), h: h.join('') }; };
+const name = e => '<button class="pick" data-p="' + esc(e.id) + '">' + esc(e.n) + '</button>';
+const nDays = (f, t) => Math.round((parse(t) - parse(f)) / 864e5) + 1;
+const workDays = (f, t) => { let n = 0; for (const d = parse(f); d <= parse(t); d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w >= 1 && w <= 5) n++; } return n; }; // jours d'ouverture, lun.–ven.
+const period = a => a.f === a.t ? DN[parse(a.f).getDay()] + ' ' + fmt(a.f) : 'du ' + fmt(a.f) + ' au ' + fmt(a.t) + ' (' + nDays(a.f, a.t) + ' j)';
+function fiche(e, days) {
+  const li = a => '<div class="li' + (a.t < today ? ' past' : a.f <= today ? ' now' : '') + '"><span>' + period(a) + '</span>' + (a.f <= today && a.t >= today ? '<span class="off">en cours</span>' : '') + '</div>';
+  const up = e.abs.filter(a => a.t >= today), cong = up.filter(a => a.k !== 'école'), eco = up.filter(a => a.k === 'école');
+  const week = days.map(x => '<div class="li' + (x.d === today ? ' now' : '') + '"><span>' + DN[parse(x.d).getDay()] + ' ' + fmt(x.d) + (x.t ? ' <span class="off">· ' + esc(x.t) + '</span>' : '') + '</span><span>' + cell(x.c[e.id]) + mark(x, e.id).h + '</span></div>').join('') || '<p class="off">Restaurant fermé cette semaine.</p>';
+  const sem = e.sem.map(([wd, t]) => '<div class="li"><span>' + DN[wd] + '</span><span>' + (t ? t.map(seg).join('') : '<span class="off">repos</span>') + '</span></div>').join('');
+  const kinds = list => list.map(a => '<div class="li' + (a.f <= today ? ' now' : '') + '"><span>' + period(a) + '</span><span class="k">' + esc(a.k) + '</span></div>').join('');
+  const pole = esc(e.p);
+  return '<section class="fiche"><div class="fhead"><button class="back" data-home><span aria-hidden="true" style="font-size:18px;line-height:1">‹</span>Planning général</button><div class="who2"><span class="av ' + pole + '" aria-hidden="true">' + esc(e.n.charAt(0)) + '</span><h2>' + esc(e.n) + '<small>' + esc(e.r) + ' · ' + pole + '</small></h2></div></div>' +
+    '<div class="fbody cols"><div><h3>Semaine du ' + fmt(keys[i]) + '</h3>' + week + '<h3>Semaine habituelle</h3>' + sem + '</div>' +
+    '<div><h3>Congés et absences à venir</h3>' + (kinds(cong) ? kinds(cong) + (n => '<div class="li tot"><span>Total</span><span>' + n + ' jour' + (n > 1 ? 's' : '') + ' de travail</span></div>')(cong.reduce((s, a) => s + workDays(a.f, a.t), 0)) : '<p class="empty">Aucun congé prévu.</p>') +
+    (eco.length ? '<h3>École à venir</h3>' + kinds(eco) : '') + '</div></div></section>';
+}
+let view = location.hash === '#conges' ? 'cal' : 'sem';
+const M0 = new Date(parse(today).getFullYear(), parse(today).getMonth(), 1);
+let mi = 0; // mois visible à gauche de la frise
+const MOL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const kindOf = (e, d) => { let r = ''; for (const a of e.abs) if (a.f <= d && a.t >= d) { const k = a.k === 'congé' ? 'c' : a.k === 'école' ? 'e' : 'a'; if (k === 'c' || !r || (k === 'a' && r === 'e')) r = k; } return r; };
+// Un week-end coincé entre deux jours du même type (congé, école…) prend ce type : la barre reste continue.
+const bridge = (row, ds, we) => row.map((k, j) => { if (k || !we(ds[j])) return k; let a = j - 1, b = j + 1; while (a >= 0 && we(ds[a]) && !row[a]) a--; while (b < row.length && we(ds[b]) && !row[b]) b++; return a >= 0 && b < row.length && row[a] && row[a] === row[b] ? row[a] : ''; });
+function drawCal() {
+  const e6 = new Date(M0.getFullYear(), M0.getMonth() + 6, 0), aug = new Date(2027, 8, 0), end = e6 > aug ? e6 : aug, ds = [];
+  for (let x = new Date(M0); x <= end; x.setDate(x.getDate() + 1)) ds.push(iso(x));
+  const we = d => { const w = parse(d).getDay(); return w === 0 || w === 6; };
+  const mstart = d => d.endsWith('-01');
+  const cl = (d, extra) => [we(d) ? 'we' : '', d === today ? 'now' : '', mstart(d) ? 'm1' : ''].concat(extra || []).filter(Boolean).join(' ');
+  const months = []; for (const d of ds) { const k = d.slice(0, 7); if (!months.length || months[months.length - 1].k !== k) months.push({ k, n: 0, d }); months[months.length - 1].n++; }
+  let head = '<tr class="mh"><th class="who" rowspan="2"></th>' + months.map(m => '<th colspan="' + m.n + '" class="m1" data-m="' + m.k + '"><span>' + MOL[parse(m.d).getMonth()] + ' ' + parse(m.d).getFullYear() + '</span></th>').join('') + '</tr>';
+  head += '<tr>' + ds.map(d => '<th class="' + cl(d) + '">' + DN[parse(d).getDay()].charAt(0).toUpperCase() + '<br><b>' + parse(d).getDate() + '</b></th>').join('') + '</tr>';
+  let body = '';
+  for (const p of ['cuisine', 'salle']) {
+    const rows = D.team.filter(x => x.p === p); if (!rows.length) continue;
+    const K = rows.map(e => bridge(ds.map(d => kindOf(e, d)), ds, we));
+    body += '<tr class="pole" data-p="' + p + '"><th class="who">' + p + '</th>' + ds.map((d, j) => { const c = K.filter(r => r[j] === 'c').length; return '<td class="' + cl(d, c >= 2 ? ['n2'] : []) + '" title="' + c + ' en congé">' + (c && !we(d) ? c : '') + '</td>'; }).join('') + '</tr>';
+    body += rows.map((e, r) => '<tr><th class="who" scope="row">' + name(e) + '</th>' + ds.map((d, j) => {
+      const k = K[r][j], x = [];
+      if (k) x.push(k, K[r][j - 1] !== k ? 's' : '', K[r][j + 1] !== k ? 'z' : '');
+      return '<td class="' + cl(d, x) + '"' + (k ? ' title="' + esc(e.n) + ' · ' + (k === 'c' ? 'congé' : k === 'e' ? 'école' : 'absent') + ' · ' + fmt(d) + '"' : '') + '>' + (k ? '<i></i>' : '') + '</td>';
+    }).join('') + '</tr>').join('');
+  }
+  $('#wk').textContent = MOL[parse(months[mi].d).getMonth()] + ' ' + parse(months[mi].d).getFullYear();
+  $('#prev').disabled = mi === 0; $('#next').disabled = mi === months.length - 1;
+  $('#prev').setAttribute('aria-label', 'Mois précédent'); $('#next').setAttribute('aria-label', 'Mois suivant'); $('#today').textContent = 'Aujourd’hui';
+  if (!$('#cal .tl')) {
+    $('#cal').innerHTML = '<div class="legend"><span><i class="c"></i>congé</span><span><i class="e"></i>école</span><span><i class="a"></i>absent</span><span><b class="n">2</b>personnes en congé le même jour dans le pôle</span></div><div class="mo"><div class="scroll tl"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
+    const sc = $('#cal .tl');
+    sc.addEventListener('scroll', () => { const x = sc.scrollLeft + 140; let k = 0; months.forEach((m, n) => { const th = sc.querySelector('th[data-m="' + m.k + '"]'); if (th.offsetLeft <= x) k = n; }); if (k !== mi) { mi = k; $('#wk').textContent = MOL[parse(months[mi].d).getMonth()] + ' ' + parse(months[mi].d).getFullYear(); $('#prev').disabled = mi === 0; $('#next').disabled = mi === months.length - 1; } }, { passive: true });
+  }
+  calTo = target => { if (target !== 'today' && (target < 0 || target >= months.length)) return; const sc = $('#cal .tl'), th = target === 'today' ? sc.querySelector('thead tr:last-child th.now') : sc.querySelector('th[data-m="' + months[target].k + '"]'); if (target !== 'today') { mi = target; $('#wk').textContent = MOL[parse(months[mi].d).getMonth()] + ' ' + parse(months[mi].d).getFullYear(); $('#prev').disabled = mi === 0; $('#next').disabled = mi === months.length - 1; } if (th) sc.scrollTo({ left: Math.max(0, th.offsetLeft - 132 - (target === 'today' ? 48 : 0)), behavior: 'smooth' }); };
+}
+let calTo = () => {};
+function draw() {
+  document.body.classList.toggle('cal', view === 'cal');
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === view)));
+  if (view === 'cal') { document.body.classList.remove('solo'); return drawCal(); }
+  $('#prev').setAttribute('aria-label', 'Semaine précédente'); $('#next').setAttribute('aria-label', 'Semaine suivante'); $('#today').textContent = 'Cette semaine';
+  const m = keys[i], days = D.weeks[m], e = byId(who);
+  $('#wk').textContent = 'Semaine du ' + fmt(m);
+  $('#prev').disabled = i === 0; $('#next').disabled = i === keys.length - 1;
+  $('#who').value = who;
+  $('#fiche').innerHTML = e ? fiche(e, days) : ''; document.body.classList.toggle('solo', !!e);
+  $('#grid').hidden = $('#days').hidden = !!e;
+  if (e) { document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => go('')); return; }
+  if (!days.length) { $('#grid').innerHTML = $('#days').innerHTML = '<p class="note">Restaurant fermé cette semaine.</p>'; return; }
+  const head = '<tr><th class="who"></th>' + days.map(x => '<th class="' + (x.d === today ? 'now' : '') + '"><b>' + DN[parse(x.d).getDay()].slice(0, 3) + '. ' + parse(x.d).getDate() + '</b>' + MO[parse(x.d).getMonth()] + (x.t ? '<span class="sp">' + esc(x.t) + '</span>' : '') + '</th>').join('') + '</tr>';
+  let body = '';
+  for (const p of ['cuisine', 'salle']) {
+    const rows = D.team.filter(x => x.p === p); if (!rows.length) continue;
+    body += '<tr class="pole" data-p="' + p + '"><th colspan="' + (days.length + 1) + '">' + p + '</th></tr>';
+    body += rows.map(x => '<tr><th class="who" scope="row">' + name(x) + '<small>' + esc(x.r) + '</small></th>' + days.map(y => { const k = mark(y, x.id); return '<td class="' + (y.d === today ? 'now ' : '') + k.c + '">' + cell(y.c[x.id]) + k.h + '</td>'; }).join('') + '</tr>').join('');
+  }
+  $('#grid').innerHTML = '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  $('#days').innerHTML = days.map(x => '<section class="day' + (x.d === today ? ' now' : '') + '"><h2>' + DN[parse(x.d).getDay()] + ' ' + fmt(x.d) + (x.t ? '<span class="sp">' + esc(x.t) + '</span>' : '') + '</h2>' +
+    ['cuisine', 'salle'].map(p => { const rows = D.team.filter(y => y.p === p); return rows.length ? '<div class="pl">' + p + '</div>' + rows.map(y => { const k = mark(x, y.id); return '<div class="r ' + k.c + '">' + name(y) + '<div>' + cell(x.c[y.id]) + k.h + '</div></div>'; }).join('') : ''; }).join('') + '</section>').join('');
+}
+function go(id) { who = byId(id) ? id : ''; if (who) view = 'sem'; history.replaceState(null, '', who ? '#p-' + who : view === 'cal' ? '#conges' : location.pathname + location.search); draw(); window.scrollTo({ top: 0 }); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-p].pick'); if (b) go(b.dataset.p); });
+window.addEventListener('hashchange', () => { if (location.hash === '#conges' && view !== 'cal') { view = 'cal'; who = ''; return draw(); } const h = (location.hash.match(/^#p-([\w-]+)$/) || [])[1] || ''; if (h !== who) { who = byId(h) ? h : ''; draw(); } });
+$('#prev').onclick = () => { if (view === 'cal') { if (mi > 0) calTo(mi - 1); return; } if (i > 0) { i--; draw(); } };
+$('#next').onclick = () => { if (view === 'cal') { calTo(mi + 1); return; } if (i < keys.length - 1) { i++; draw(); } };
+$('#today').onclick = () => { if (view === 'cal') { calTo('today'); return; } const k = keys.indexOf(mon); if (k >= 0) { i = k; draw(); } };
+document.querySelectorAll('.views button').forEach(b => b.onclick = () => { view = b.dataset.v; go(''); });
+$('#who').onchange = ev => go(ev.target.value);
+$('#title').onclick = ev => { ev.preventDefault(); view = 'sem'; go(''); };
+document.addEventListener('keydown', ev => { if (ev.target.tagName === 'SELECT') return; if (ev.key === 'ArrowLeft') $('#prev').click(); if (ev.key === 'ArrowRight') $('#next').click(); });
+draw();
+}
+</script>
+</body>
+</html>

@@ -23,6 +23,12 @@ for (let m = P.mondayOf(start); m <= end; m = P.addDays(m, 7)) {
     ev.push({ uid: 'off-' + e.id + '-' + d, f: d, t: d, s: name[e.id] + ' – jour off', n: '' });
   }
 }
+// Règle c5 : Hervé ou Victoria en congé → Charlotte travaille le soir, Bastien pas le soir (point rouge)
+if (P.soirCharlotte) for (let d = start; d <= end; d = P.addDays(d, 1)) {
+  const sc = P.soirCharlotte(S, d);
+  if (!sc || !(S.openDays || [1, 2, 3, 4, 5]).includes(P.weekday(d))) continue;
+  ev.push({ uid: 'soir-charlotte-' + d, f: d, t: d, s: '🔴 ' + name[sc.emp] + ' travaille le soir', n: sc.because.map(x => name[x]).join(' et ') + ' en congé. ' + (name[sc.exclut] || '') + ' ne travaille pas le soir en cuisine.' });
+}
 ev.sort((a, b) => a.f.localeCompare(b.f));
 const z = s => s.replace(/-/g, ''), esc = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');

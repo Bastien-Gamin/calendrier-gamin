@@ -14,7 +14,7 @@ const todayParis = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }
 const first = P.addDays(P.mondayOf(todayParis), -14);
 // Fiche par personne : semaine habituelle, et périodes de congé, d'école ou d'absence (dates seulement, sans motif)
 // Personnes dont les horaires ne sont pas publiés : on montre seulement « présent » (ou congé, école, absent, repos).
-const SANS_HORAIRES = new Set(['bastien']);
+const SANS_HORAIRES = new Set(['bastien', 'charlotte']);
 // Demi-journée libre : un horaire qui ne touche pas le service du soir (ou du midi) reçoit « off le soir » (ou « off le matin »).
 const mn = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
 const span = ([a, b]) => { const s = mn(a); let e = mn(b); if (e <= s) e += 1440; return [s, e]; };

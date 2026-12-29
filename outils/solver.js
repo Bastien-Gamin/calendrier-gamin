@@ -202,7 +202,17 @@
       if (!e.hours) continue;
       const m = minutes[e.id], t = targets[e.id];
       if (m > max) alerts.push({ level: 'err', text: `${e.name} : ${fmtH(m / 60)} prévues, au-delà du maximum de ${state.maxHebdo || 45} h.` });
-      else if (Math.abs(m - t) >= 60) alerts.push({ level: 'info', text: `${e.name} : ${fmtH(m / 60)} prévues pour ${fmtH(t / 60)} habituelles, écart ${m > t ? '+' : '−'}${fmtH(Math.abs(m - t) / 60)} au compteur.` });
+      else if (Math.abs(m - t) >= 60) {
+        // Texte : contrat, récup offerte, raison de l'écart (journée spéciale, changement d'horaire, absence)
+        const rc = e.recup && !rec.cancelled ? minutesOf(horaire(state, e.recup.plein)) - minutesOf(horaire(state, (e.semaine || {})[e.recup.day])) : 0;
+        const why = [];
+        for (const d of dates) {
+          const sp = special(state, d);
+          if (sp && (e.semaine || {})[weekday(d)]) why.push(`${(sp.label || 'journée spéciale').toLowerCase()} ${label(d)}`);
+          else if (horaireOn(state, e.id, d) || extraOn(state, e.id, d)) why.push(`horaire changé ${label(d)}`);
+        }
+        alerts.push({ level: 'info', text: `${e.name} : ${fmtH(m / 60)} prévues, ${fmtH(e.hours)} au contrat${rc > 0 ? ` (récup offerte : ${fmtH(rc / 60)})` : ''}${t < usualMinutes(state, e) ? `, ${fmtH(t / 60)} dues cette semaine (absence)` : ''}, écart ${m > t ? '+' : '−'}${fmtH(Math.abs(m - t) / 60)} au compteur${why.length ? ' : ' + why.join(', ') : ''}.` });
+      }
     }
     for (const n of rulesOf(state, 'note')) if (dates.some(d => inRange(d, n.from, n.to))) alerts.push({ level: 'info', text: n.text });
     return { alerts, minutes, targets, coverage, dates, recup: rec };

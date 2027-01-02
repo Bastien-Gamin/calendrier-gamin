@@ -55,6 +55,12 @@ for (let i = 0, m = first; i < 40; i++, m = P.addDays(m, 7)) {
     }
     return { d, t: tag, c, k, co: cr };
   });
+  // Jour de fermeture (hors week-end) : affiché « fermé » pour tout le monde au lieu de disparaître de la semaine
+  for (let j = 0; j < 7; j++) {
+    const d = P.addDays(m, j);
+    if (P.closed(S, d) && (S.openDays || [1, 2, 3, 4, 5]).includes(P.weekday(d))) days.push({ d, t: 'Restaurant fermé', c: Object.fromEntries(S.team.map(e => [e.id, 'fermé'])), k: {}, co: null });
+  }
+  days.sort((a, b) => a.d.localeCompare(b.d));
   weeks[m] = days;
 }
 const DATA = JSON.stringify({ team, weeks, at: paris }).replace(/</g, '\\u003c');
